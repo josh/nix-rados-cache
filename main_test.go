@@ -67,7 +67,7 @@ func TestScript(t *testing.T) {
 	}
 
 	caDerivations := true
-	probe := exec.CommandContext(ctx, "nix", "build", "--dry-run", "--no-link", "--impure", "--expr", caExpr)
+	probe := exec.CommandContext(ctx, "nix", "--extra-experimental-features", "nix-command", "build", "--dry-run", "--no-link", "--impure", "--expr", caExpr)
 	if output, err := probe.CombinedOutput(); err != nil {
 		if !strings.Contains(string(output), "experimental Nix feature 'ca-derivations' is disabled") {
 			t.Fatalf("ca-derivations probe: %v\n%s", err, output)
@@ -292,7 +292,7 @@ func cmdNarPack(ts *testscript.TestScript, neg bool, args []string) {
 	file, err := os.Create(ts.MkAbs(args[1]))
 	ts.Check(err)
 	defer func() { _ = file.Close() }()
-	cmd := exec.Command("nix", "nar", "pack", ts.MkAbs(args[0]))
+	cmd := exec.Command("nix", "--extra-experimental-features", "nix-command", "nar", "pack", ts.MkAbs(args[0]))
 	cmd.Stdout, cmd.Stderr = file, os.Stderr
 	ts.Check(cmd.Run())
 }
