@@ -1145,8 +1145,7 @@ func (h *handler) putObject(w http.ResponseWriter, r *http.Request) {
 		err = h.putNAR(name, r.Body, "", s)
 	} else {
 		data, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxNarinfoSize))
-		var tooBig *http.MaxBytesError
-		if errors.As(rerr, &tooBig) {
+		if _, ok := errors.AsType[*http.MaxBytesError](rerr); ok {
 			http.Error(w, "object too large", http.StatusRequestEntityTooLarge)
 			return
 		}
